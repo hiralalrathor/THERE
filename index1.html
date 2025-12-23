@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Student Login</title>
+    <style>
+        :root{
+            --bg:#f4f7fb; --card:#ffffff; --accent:#2463eb; --muted:#6b7280;
+            --danger:#e11d48;
+            font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+        }
+        html,body{height:100%}
+        body{
+            margin:0; background:linear-gradient(180deg, #eef5ff 0%, var(--bg) 100%);
+            display:flex; align-items:center; justify-content:center; padding:32px;
+        }
+        .card{
+            width:100%; max-width:420px; background:var(--card);
+            border-radius:12px; box-shadow:0 6px 24px rgba(20,30,60,0.08);
+            padding:28px;
+        }
+        .brand{
+            display:flex; gap:12px; align-items:center; margin-bottom:18px;
+        }
+        .logo{
+            width:48px; height:48px; border-radius:8px; background:linear-gradient(135deg,var(--accent),#6aa0ff);
+            display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;
+            font-size:18px;
+        }
+        h1{font-size:20px; margin:0; color:#0f1724}
+        p.sub{margin:6px 0 18px; color:var(--muted); font-size:13px}
+        form{display:flex; flex-direction:column; gap:12px}
+        label{font-size:13px; color:#0b1220}
+        input[type="text"], input[type="password"], input[type="email"]{
+            width:100%; padding:10px 12px; border:1px solid #e6e9ef; border-radius:8px;
+            font-size:14px; outline:none; transition:box-shadow .12s, border-color .12s;
+        }
+        input:focus{box-shadow:0 0 0 4px rgba(36,99,235,0.08); border-color:var(--accent);}
+        .row{display:flex; align-items:center; justify-content:space-between; gap:12px}
+        .left{display:flex; gap:8px; align-items:center}
+        .checkbox{display:flex; gap:8px; align-items:center; font-size:13px; color:var(--muted)}
+        .btn{
+            background:var(--accent); color:#fff; border:0; padding:10px 12px; border-radius:8px;
+            font-weight:600; cursor:pointer; font-size:15px;
+        }
+        .btn:active{transform:translateY(1px)}
+        a.small{font-size:13px; color:var(--accent); text-decoration:none}
+        .note{font-size:13px; color:var(--muted); text-align:center; margin-top:8px}
+        .error{color:var(--danger); font-size:13px}
+        .success{color:green; font-size:14px; text-align:center}
+        @media (max-width:420px){ body{padding:18px} .card{padding:20px} }
+    </style>
+</head>
+<body>
+    <main class="card" role="main" aria-labelledby="title">
+        <div class="brand">
+            <div class="logo" aria-hidden="true">S</div>
+            <div>
+                <h1 id="title">Student Login</h1>
+                <p class="sub">Sign in to access courses, assignments and grades.</p>
+            </div>
+        </div>
+
+        <form id="loginForm" novalidate>
+            <div>
+                <label for="identifier">Student email or ID</label>
+                <input id="identifier" name="identifier" type="text" inputmode="email" autocomplete="username" required
+                             placeholder="e.g. jsmith@student.edu or S123456" aria-describedby="idHelp" />
+                <div id="idHelp" class="note">Use your student email or school ID.</div>
+            </div>
+
+            <div>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required minlength="6" autocomplete="current-password"
+                             placeholder="Enter your password" aria-describedby="pwHelp" />
+                <div id="pwHelp" class="note">Minimum 6 characters.</div>
+            </div>
+
+            <div class="row" style="margin-top:6px;">
+                <div class="left">
+                    <label class="checkbox">
+                        <input id="remember" type="checkbox" /> Remember me
+                    </label>
+                    <label class="checkbox" title="Show password" style="cursor:pointer">
+                        <input id="show" type="checkbox" /> Show
+                    </label>
+                </div>
+                <div><a class="small" href="#" id="forgot">Forgot password?</a></div>
+            </div>
+
+            <div>
+                <button class="btn" type="submit">Sign in</button>
+            </div>
+
+            <div id="feedback" role="status" aria-live="polite"></div>
+
+            <p class="note" style="margin-top:12px">Don't have an account? <a class="small" href="#">Contact admin</a></p>
+        </form>
+    </main>
+
+    <script>
+        // Simple client-side behavior: remember identifier, show/hide password, validate and simulate login
+        const form = document.getElementById('loginForm');
+        const idInput = document.getElementById('identifier');
+        const pwInput = document.getElementById('password');
+        const remember = document.getElementById('remember');
+        const show = document.getElementById('show');
+        const feedback = document.getElementById('feedback');
+
+        // restore saved identifier
+        try {
+            const saved = localStorage.getItem('student_identifier');
+            if (saved) { idInput.value = saved; remember.checked = true; }
+        } catch(e){ /* ignore storage errors */ }
+
+        show.addEventListener('change', () => {
+            pwInput.type = show.checked ? 'text' : 'password';
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            feedback.textContent = '';
+            feedback.className = '';
+
+            // basic validation using constraints API
+            if (!idInput.checkValidity()) {
+                idInput.reportValidity();
+                idInput.focus();
+                return;
+            }
+            if (!pwInput.checkValidity()) {
+                pwInput.reportValidity();
+                pwInput.focus();
+                return;
+            }
+
+            // Remember identifier if requested
+            try {
+                if (remember.checked) localStorage.setItem('student_identifier', idInput.value);
+                else localStorage.removeItem('student_identifier');
+            } catch(e){ /* ignore */ }
+
+            // Simulate authentication (replace with real request)
+            feedback.textContent = 'Signing in…';
+            feedback.className = 'note';
+            setTimeout(() => {
+                // fake success if password is "password" (for demo only)
+                if (pwInput.value.trim().length >= 6) {
+                    feedback.textContent = 'Signed in successfully. Redirecting…';
+                    feedback.className = 'success';
+                    // simulate redirect:
+                    setTimeout(() => {
+                        // For real app: window.location.href = '/dashboard';
+                        feedback.textContent = 'Redirect simulated (replace with real redirect).';
+                    }, 900);
+                } else {
+                    feedback.textContent = 'Invalid credentials.';
+                    feedback.className = 'error';
+                }
+            }, 700);
+        });
+
+        // improve keyboard accessibility: Enter on "show" should toggle
+        document.getElementById('show').addEventListener('keydown', (ev) => {
+            if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); ev.target.checked = !ev.target.checked; ev.target.dispatchEvent(new Event('change')); }
+        });
+    </script>
+</body>
+</html>
